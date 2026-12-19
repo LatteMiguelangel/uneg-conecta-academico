@@ -125,7 +125,7 @@ def find_channels(discord, guild_id):
         if int(ch.get("type", -1)) != 0:
             continue
         nm = str(ch.get("name") or "").lower()
-        if (("conecta" in nm and "academ" in nm) or nm.endswith("bienvenida") or "bienvenida" in nm):
+        if (("conecta" in nm and "acad" in nm) or nm.endswith("bienvenida") or "bienvenida" in nm):
             out.setdefault("bienvenida", ch)
         if "reglas" in nm:
             out.setdefault("reglas", ch)
