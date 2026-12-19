@@ -164,6 +164,16 @@ def _status_from(node, status_keys):
     return None
 
 
+def _single_select_from(node, field_name):
+    want = norm(field_name)
+    values = [v for v in (((node.get("fieldValues") or {}).get("nodes")) or [])
+              if isinstance(v, dict) and v.get("__typename") == "ProjectV2ItemFieldSingleSelectValue"]
+    for v in values:
+        if norm((v.get("field") or {}).get("name")) == want:
+            return v.get("name") or None
+    return None
+
+
 def normalize_item(node, status_keys):
     content = node.get("content") or {}
     ntype = node.get("type") or ""
@@ -176,6 +186,8 @@ def normalize_item(node, status_keys):
         "kind": kind,
         "status": _status_from(node, status_keys),
         "labels": _labels_from(content),
+        "pareja": _single_select_from(node, "Pareja"),
+        "modulo": _single_select_from(node, "Módulo"),
     }
     if isinstance(content.get("number"), int):
         item["number"] = content["number"]

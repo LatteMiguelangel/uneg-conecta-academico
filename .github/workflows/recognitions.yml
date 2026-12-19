@@ -1,0 +1,67 @@
+name: Ranking y reconocimientos → Discord
+
+# Ranking semanal: viernes 17:00 VET (21:00 UTC).
+# Celebraciones: cada 2 horas; publica cuando una tarjeta pasa a Hecho o se alcanza un hito.
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"   # celebraciones cada 2 horas
+    - cron: "0 21 * * 5"    # ranking semanal: viernes 17:00 VET
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Qué publicar"
+        type: choice
+        options: [milestones, weekly]
+        default: milestones
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recognitions-${{ github.event.schedule || inputs.mode || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  milestones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'milestones') || github.event.schedule == '0 */2 * * *'
+    steps:
+      - name: Descargar el kit
+        uses: actions/checkout@v5
+      - name: Restaurar la última foto de reconocimientos
+        uses: actions/cache/restore@v5
+        with:
+          path: recognition-state.json
+          key: recognition-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            recognition-state-
+      - name: Celebrar tarjetas en Hecho e hitos
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_OWNER: ${{ vars.PROJECT_OWNER || github.repository_owner }}
+          PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
+          DISCORD_RECONOCIMIENTOS_WEBHOOK_URL: ${{ secrets.DISCORD_RECONOCIMIENTOS_WEBHOOK_URL }}
+        run: python3 scripts/recognitions.py --mode milestones --state recognition-state.json
+      - name: Guardar la foto de reconocimientos
+        if: success()
+        uses: actions/cache/save@v5
+        with:
+          path: recognition-state.json
+          key: recognition-state-${{ github.run_id }}-${{ github.run_attempt }}
+
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'weekly') || github.event.schedule == '0 21 * * 5'
+    steps:
+      - name: Descargar el kit
+        uses: actions/checkout@v5
+      - name: Publicar ranking semanal
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_OWNER: ${{ vars.PROJECT_OWNER || github.repository_owner }}
+          PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
+          DISCORD_RECONOCIMIENTOS_WEBHOOK_URL: ${{ secrets.DISCORD_RECONOCIMIENTOS_WEBHOOK_URL }}
+        run: python3 scripts/recognitions.py --mode weekly
