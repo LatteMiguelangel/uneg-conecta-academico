@@ -1,0 +1,176 @@
+name: Eventos del repositorio → Discord
+
+# Publica en #github-projects los pushes a main, los PR abiertos/mergeados/cerrados
+# y las releases publicadas. Usa el mismo webhook que el feed del tablero.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, closed]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-events-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publicar evento en Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import time
+          import urllib.error
+          import urllib.request
+
+          MAX_LEN = 2000
+
+
+          def short(text, limit):
+              text = " ".join(str(text or "").split())
+              return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+          def clean(text):
+              return str(text or "").replace("`", "'")
+
+
+          def build_message(event_name, event, repo, repo_url, actor):
+              lines = []
+              if event_name == "push":
+                  branch = (event.get("ref") or "").replace("refs/heads/", "")
+                  commits = event.get("commits") or []
+                  count = event.get("size", len(commits))
+                  lines.append(f"🚀 **Push en `{clean(branch)}`** · **{actor}**")
+                  lines.append(f"**{count}** commit{'s' if count != 1 else ''}")
+                  compare = event.get("compare")
+                  if compare and count > 1:
+                      lines.append(f"[Ver comparación]({compare})")
+                  for commit in commits[:5]:
+                      sha = (commit.get("id") or "")[:7]
+                      title = short(clean((commit.get("message") or "").splitlines()[0] if commit.get("message") else "(sin mensaje)"), 80)
+                      url = commit.get("url") or f"{repo_url}/commit/{sha}"
+                      lines.append(f"• [`{sha}`]({url}) {title}")
+                  if len(commits) > 5:
+                      lines.append(f"… y {len(commits) - 5} commit(s) más")
+                  if not commits:
+                      lines.append("Sin commits nuevos.")
+                  return "\n".join(lines)
+
+              if event_name == "pull_request":
+                  pr = event.get("pull_request") or {}
+                  action = event.get("action") or ""
+                  number = pr.get("number") or event.get("number") or "?"
+                  title = short(clean(pr.get("title") or "(sin título)"), 110)
+                  url = pr.get("html_url") or f"{repo_url}/pull/{number}"
+                  merged = bool(pr.get("merged"))
+                  if action == "opened":
+                      icon, label = "🔀", "PR abierto"
+                  elif action == "reopened":
+                      icon, label = "🔁", "PR reabierto"
+                  elif action == "closed" and merged:
+                      icon, label = "✅", "PR mergeado"
+                  elif action == "closed":
+                      icon, label = "❌", "PR cerrado sin mergear"
+                  else:
+                      icon, label = "🔀", f"PR {action}".strip()
+                  author = ((pr.get("user") or {}).get("login")) or actor
+                  base = (pr.get("base") or {}).get("ref") or "?"
+                  head = (pr.get("head") or {}).get("ref") or "?"
+                  lines.append(f"{icon} **{label}** · [#{number} {title}]({url})")
+                  lines.append(f"Autor: **{author}** · `{clean(head)}` → `{clean(base)}`")
+                  if action == "closed" and merged and actor != author:
+                      lines.append(f"Merge: **{actor}**")
+                  return "\n".join(lines)
+
+              if event_name == "release":
+                  rel = event.get("release") or {}
+                  tag = clean(rel.get("tag_name") or "?")
+                  name = short(clean(rel.get("name") or tag), 120)
+                  url = rel.get("html_url") or f"{repo_url}/releases"
+                  pre = " · pre-release" if rel.get("prerelease") else ""
+                  lines.append(f"🏷️ **Release publicada** · [{name}]({url}){pre}")
+                  lines.append(f"Tag: `{tag}` · Autor: **{actor}**")
+                  return "\n".join(lines)
+
+              return f"📣 **Evento `{clean(event_name)}`** en {repo} · **{actor}**"
+
+
+          def post_discord(webhook, content):
+              body = json.dumps({"content": content, "allowed_mentions": {"parse": []}}).encode("utf-8")
+              for attempt in range(4):
+                  req = urllib.request.Request(
+                      webhook,
+                      data=body,
+                      method="POST",
+                      headers={
+                          "Content-Type": "application/json",
+                          "User-Agent": "uneg-conecta-repo-events/1.0",
+                      },
+                  )
+                  try:
+                      with urllib.request.urlopen(req, timeout=20) as resp:
+                          print(f"Publicado en Discord (HTTP {resp.status}).")
+                          return True
+                  except urllib.error.HTTPError as exc:
+                      if exc.code == 429 or 500 <= exc.code < 600:
+                          retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                          try:
+                              delay = float(retry_after) if retry_after else 2 ** attempt
+                          except ValueError:
+                              delay = 2 ** attempt
+                          if attempt < 3:
+                              time.sleep(min(max(delay, 0.5), 10))
+                              continue
+                          print(f"Discord no respondió tras varios intentos (HTTP {exc.code}).")
+                          return False
+                      detail = exc.read().decode("utf-8", "replace")[:300]
+                      print(f"Discord rechazó el mensaje (HTTP {exc.code}): {detail}")
+                      return False
+                  except Exception as exc:  # noqa: BLE001
+                      if attempt < 3:
+                          time.sleep(2 ** attempt)
+                          continue
+                      print(f"No se pudo conectar con Discord ({type(exc).__name__}).")
+                      return False
+              return False
+
+
+          def main():
+              webhook = (os.environ.get("DISCORD_WEBHOOK_URL") or "").strip()
+              if not webhook:
+                  print("DISCORD_WEBHOOK_URL no está configurado; se omite la publicación.")
+                  return 0
+              event_path = os.environ.get("GITHUB_EVENT_PATH")
+              if not event_path or not os.path.exists(event_path):
+                  print("Sin GITHUB_EVENT_PATH; nada que publicar.")
+                  return 0
+              with open(event_path, encoding="utf-8") as fh:
+                  event = json.load(fh)
+              event_name = os.environ.get("GITHUB_EVENT_NAME") or ""
+              repo = os.environ.get("GITHUB_REPOSITORY") or ((event.get("repository") or {}).get("full_name")) or "repositorio"
+              server = (os.environ.get("GITHUB_SERVER_URL") or "https://github.com").rstrip("/")
+              repo_url = f"{server}/{repo}"
+              actor = ((event.get("sender") or {}).get("login")) or "alguien"
+              message = build_message(event_name, event, repo, repo_url, actor)
+              if len(message) > MAX_LEN:
+                  message = message[: MAX_LEN - 1].rstrip() + "…"
+              print(message)
+              return 0 if post_discord(webhook, message) else 1
+
+
+          if __name__ == "__main__":
+              sys.exit(main())
+          PY
