@@ -1,0 +1,651 @@
+{
+  "schema": 1,
+  "version": "1.3",
+  "descripcion": "Especificación del servidor UNEG Conecta Académico. La consume scripts/setup_server.py. No contiene secretos.",
+  "guild": {
+    "name_esperado": "UNEG Conecta Académico",
+    "nota": "El nombre real puede tener sufijo; el script trabaja por ID."
+  },
+  "everyone": {
+    "nota": "Permisos que se retiran del rol @everyone del servidor.",
+    "deny": [
+      "MENTION_EVERYONE",
+      "CREATE_INSTANT_INVITE"
+    ]
+  },
+  "access": {
+    "read": {
+      "nota": "El equipo lee; solo @PM escribe.",
+      "everyone_allow": [
+        "VIEW_CHANNEL",
+        "READ_MESSAGE_HISTORY",
+        "ADD_REACTIONS"
+      ],
+      "everyone_deny": [
+        "SEND_MESSAGES",
+        "SEND_MESSAGES_IN_THREADS",
+        "CREATE_PUBLIC_THREADS",
+        "CREATE_PRIVATE_THREADS"
+      ],
+      "pm_allow": [
+        "SEND_MESSAGES",
+        "SEND_MESSAGES_IN_THREADS",
+        "CREATE_PUBLIC_THREADS",
+        "CREATE_PRIVATE_THREADS",
+        "MANAGE_MESSAGES",
+        "MANAGE_THREADS"
+      ]
+    },
+    "write": {
+      "nota": "Todo el equipo lee y escribe, incluidos hilos públicos.",
+      "everyone_allow": [
+        "VIEW_CHANNEL",
+        "SEND_MESSAGES",
+        "SEND_MESSAGES_IN_THREADS",
+        "CREATE_PUBLIC_THREADS",
+        "EMBED_LINKS",
+        "ATTACH_FILES",
+        "ADD_REACTIONS",
+        "READ_MESSAGE_HISTORY",
+        "USE_EXTERNAL_EMOJIS"
+      ],
+      "everyone_deny": [],
+      "pm_allow": []
+    },
+    "private": {
+      "nota": "Solo @PM ve y escribe. El equipo no tiene ningún acceso.",
+      "everyone_allow": [],
+      "everyone_deny": [
+        "VIEW_CHANNEL",
+        "SEND_MESSAGES",
+        "SEND_MESSAGES_IN_THREADS",
+        "CREATE_PUBLIC_THREADS",
+        "CREATE_PRIVATE_THREADS",
+        "READ_MESSAGE_HISTORY",
+        "ADD_REACTIONS",
+        "ATTACH_FILES",
+        "EMBED_LINKS"
+      ],
+      "pm_allow": [
+        "VIEW_CHANNEL",
+        "SEND_MESSAGES",
+        "SEND_MESSAGES_IN_THREADS",
+        "CREATE_PUBLIC_THREADS",
+        "CREATE_PRIVATE_THREADS",
+        "MANAGE_MESSAGES",
+        "MANAGE_THREADS",
+        "READ_MESSAGE_HISTORY",
+        "ADD_REACTIONS",
+        "ATTACH_FILES",
+        "EMBED_LINKS"
+      ]
+    },
+    "none": {
+      "nota": "Sin overwrites: hereda de @everyone.",
+      "everyone_allow": [],
+      "everyone_deny": [],
+      "pm_allow": []
+    }
+  },
+  "roles": [
+    {
+      "key": "PM",
+      "name": "PM",
+      "color": "#F1C40F",
+      "hoist": true,
+      "mentionable": true,
+      "group": "liderazgo",
+      "permissions": [
+        "MENTION_EVERYONE",
+        "CREATE_INSTANT_INVITE",
+        "MANAGE_CHANNELS",
+        "MANAGE_ROLES",
+        "MANAGE_MESSAGES",
+        "MANAGE_THREADS",
+        "MANAGE_WEBHOOKS",
+        "MANAGE_GUILD",
+        "VIEW_AUDIT_LOG",
+        "KICK_MEMBERS",
+        "BAN_MEMBERS",
+        "MODERATE_MEMBERS",
+        "MANAGE_NICKNAMES",
+        "MOVE_MEMBERS",
+        "MUTE_MEMBERS",
+        "DEAFEN_MEMBERS"
+      ]
+    },
+    {
+      "key": "FullStack",
+      "name": "FullStack",
+      "color": "#9B59B6",
+      "hoist": true,
+      "mentionable": true,
+      "group": "departamento",
+      "permissions": []
+    },
+    {
+      "key": "Frontend",
+      "name": "Frontend",
+      "color": "#3498DB",
+      "hoist": true,
+      "mentionable": true,
+      "group": "departamento",
+      "permissions": []
+    },
+    {
+      "key": "Backend",
+      "name": "Backend",
+      "color": "#2ECC71",
+      "hoist": true,
+      "mentionable": true,
+      "group": "departamento",
+      "permissions": []
+    },
+    {
+      "key": "UX-Lead",
+      "name": "UX-Lead",
+      "color": "#E91E63",
+      "hoist": false,
+      "mentionable": false,
+      "group": "etiqueta",
+      "permissions": []
+    },
+    {
+      "key": "UX",
+      "name": "UX",
+      "color": "#F06292",
+      "hoist": false,
+      "mentionable": false,
+      "group": "etiqueta",
+      "permissions": []
+    },
+    {
+      "key": "UI",
+      "name": "UI",
+      "color": "#EC407A",
+      "hoist": false,
+      "mentionable": false,
+      "group": "etiqueta",
+      "permissions": []
+    },
+    {
+      "key": "DevOps",
+      "name": "DevOps",
+      "color": "#E67E22",
+      "hoist": false,
+      "mentionable": false,
+      "group": "etiqueta",
+      "permissions": []
+    },
+    {
+      "key": "Data",
+      "name": "Data",
+      "color": "#00BCD4",
+      "hoist": false,
+      "mentionable": false,
+      "group": "etiqueta",
+      "permissions": []
+    },
+    {
+      "key": "Security",
+      "name": "Security",
+      "color": "#E74C3C",
+      "hoist": false,
+      "mentionable": false,
+      "group": "etiqueta",
+      "permissions": []
+    },
+    {
+      "key": "QA-Lead",
+      "name": "QA-Lead",
+      "color": "#1ABC9C",
+      "hoist": false,
+      "mentionable": false,
+      "group": "etiqueta",
+      "permissions": []
+    },
+    {
+      "key": "Tester",
+      "name": "Tester",
+      "color": "#16A085",
+      "hoist": false,
+      "mentionable": false,
+      "group": "etiqueta",
+      "permissions": []
+    },
+    {
+      "key": "Swing",
+      "name": "Swing",
+      "color": "#95A5A6",
+      "hoist": false,
+      "mentionable": false,
+      "group": "etiqueta",
+      "permissions": []
+    },
+    {
+      "key": "P1",
+      "name": "P1",
+      "color": null,
+      "hoist": false,
+      "mentionable": true,
+      "group": "pareja",
+      "permissions": []
+    },
+    {
+      "key": "P2",
+      "name": "P2",
+      "color": null,
+      "hoist": false,
+      "mentionable": true,
+      "group": "pareja",
+      "permissions": []
+    },
+    {
+      "key": "P3",
+      "name": "P3",
+      "color": null,
+      "hoist": false,
+      "mentionable": true,
+      "group": "pareja",
+      "permissions": []
+    },
+    {
+      "key": "P4",
+      "name": "P4",
+      "color": null,
+      "hoist": false,
+      "mentionable": true,
+      "group": "pareja",
+      "permissions": []
+    },
+    {
+      "key": "P5",
+      "name": "P5",
+      "color": null,
+      "hoist": false,
+      "mentionable": true,
+      "group": "pareja",
+      "permissions": []
+    },
+    {
+      "key": "P6",
+      "name": "P6",
+      "color": null,
+      "hoist": false,
+      "mentionable": true,
+      "group": "pareja",
+      "permissions": []
+    },
+    {
+      "key": "P7",
+      "name": "P7",
+      "color": null,
+      "hoist": false,
+      "mentionable": true,
+      "group": "pareja",
+      "permissions": []
+    }
+  ],
+  "guild_emojis": [
+    {
+      "name": "p1",
+      "file": "insignias/p1.png"
+    },
+    {
+      "name": "p2",
+      "file": "insignias/p2.png"
+    },
+    {
+      "name": "p3",
+      "file": "insignias/p3.png"
+    },
+    {
+      "name": "p4",
+      "file": "insignias/p4.png"
+    },
+    {
+      "name": "p5",
+      "file": "insignias/p5.png"
+    },
+    {
+      "name": "p6",
+      "file": "insignias/p6.png"
+    },
+    {
+      "name": "p7",
+      "file": "insignias/p7.png"
+    }
+  ],
+  "categories": [
+    {
+      "key": "info",
+      "emoji": "🧭",
+      "name": "00 · INFORMACIÓN",
+      "access": "read",
+      "channels": [
+        {
+          "name": "conecta-académico",
+          "emoji": "⚡",
+          "type": "text",
+          "topic": "Onboarding: empieza por el mapa fijado · @PM · Lee las reglas y completa tu ficha en equipo",
+          "pins": [
+            {
+              "content": "📌 **Mapa del servidor**\n-# UNEG Conecta Académico · 15 personas · 7 parejas + 1 swing · un solo producto\n\n> **Discord es la conversación. GitHub Projects es la verdad.**\n> Si no está en el tablero, no existe. Si no está en el hilo, no pasó.\n\n### 🚪 Empieza por aquí\n| Paso | Dónde | Qué haces |\n|---|---|---|\n| 1 | {{#reglas}} | Cómo nos tratamos y cómo trabajamos |\n| 2 | {{#equipo}} | Tu departamento, tu etiqueta y tu pareja |\n| 3 | {{#parejas}} | Abres el hilo de tu pareja y firmas el contrato |\n| 4 | {{#sprint}} | Qué se entrega en este ciclo |\n| 5 | {{#daily}} | Tu primer daily antes de las 10:00 |\n\n### 🗺️ Las siete zonas\n- 🧭 **INFORMACIÓN** — quiénes somos y cómo nos comportamos\n- 🗃 **GESTIÓN** — qué se decide y cuándo\n- 🎯 **PRODUCTO** — qué construimos y por qué\n- 🔧 **DESARROLLO** — cómo lo construimos\n- 🧪 **CALIDAD** — cómo sabemos que funciona\n- 🤝 **COLABORACIÓN** — cómo nos sincronizamos\n- 📣 **CLIENTE** — qué le contamos a Karla\n\n### 🧭 Si te pierdes\n-# ¿Duda técnica? {{#preguntas}} · ¿Qué hago hoy? {{#daily}} · ¿Qué se decidió? {{#decisiones}}\n-# Siguiente parada → fijado **Tus primeros 7 días**",
+              "image": "mapa-servidor.png"
+            },
+            {
+              "content": "📌 **Mapa animado**\n-# Recorrido animado por las zonas del servidor",
+              "image": "mapa-reveal.gif"
+            },
+            {
+              "content": "📌 **Tus primeros 7 días**\n-# Una semana para dejar de ser nuevo · no hay prisa y no hay examen\n\n### 🌱 Día 1 — Orientarte (45 min)\n- ▢ Lee {{#reglas}} y hojea {{#conecta-académico}}.\n- ▢ Ubícate en {{#equipo}}: tu departamento, tu etiqueta y tu pareja.\n- ▢ Entra a tu hilo de pareja en {{#parejas}} y preséntate en 3 líneas.\n- ▢ Mira {{#sprint}}: qué se entrega y para cuándo.\n\n### 🔧 Días 2–3 — Entrar al tablero\n- ▢ Abre [GitHub Projects](https://github.com/LatteMiguelangel/uneg-conecta-academico/projects) y filtra por tu etiqueta `squad/P#`.\n- ▢ Lee el contrato de tu pareja y pregunta sin miedo lo que no entiendas.\n- ▢ Publica tu daily en {{#daily}}, aunque sea «hoy voy a leer el repo».\n- ▢ Prepara tu entorno siguiendo el [README](https://github.com/LatteMiguelangel/uneg-conecta-academico#readme) del repositorio.\n\n### 🚀 Semana 1 — Ser uno más\n- ▢ Tu primer PR, aunque sea pequeño.\n- ▢ Tu primer review cruzado: en {{#parejas}} con etiqueta `review`.\n- ▢ Tu primera demo del viernes: muestras algo que funcione, no lo perfecto.\n\n### 🎭 Tu ruta según tu rol\n- 🟣 **{{@FullStack}}** → {{#frontend}} + {{#backend}} + {{#integracion}}\n- 🔵 **{{@Frontend}}** → {{#frontend}} + {{#diseno-ux}}\n- 🟢 **{{@Backend}}** → {{#backend}} + {{#calidad}}\n- 🟡 **{{@PM}}** → {{#admin-pm}} + {{#sprint}} + {{#decisiones}}\n- ⚪ **{{@Swing}}** → acompañas a P7 y a P1; tu daily va en {{#daily}}\n\n-# Atascado más de una hora → escríbelo en {{#preguntas}}. No es molestia: es el trabajo."
+            },
+            {
+              "content": "📌 **Cómo trabajamos**\n-# El ciclo tiene seis movimientos. Todos conocemos los seis.\n\n### 🔁 El ciclo en 6 movimientos\n1. **El tablero manda.** Toda tarea nace como tarjeta en GitHub Projects. Ver {{#backlog}}.\n2. **La pareja contrata.** Cada pareja tiene un hilo público en {{#parejas}} y firma su contrato al abrir el ciclo.\n3. **La rama nace del issue.** `feat/M2-asistencia-movil` · Conventional Commits.\n4. **El PR pide review.** Se avisa en el hilo de la pareja con la etiqueta `review`. SLA: 24 h.\n5. **La demo cierra.** El viernes se muestra lo que funciona, no lo que se cree que funciona.\n6. **La decisión se registra.** Si cambia el alcance o un contrato, se copia a {{#decisiones}}.\n\n### 🕐 Los cuatro rituales\n| Ritual | Cuándo | Dónde |\n|---|---|---|\n| **Daily** | Antes de las 10:00 | {{#daily}} |\n| **Sync** | Cuando lo convoca el PM | voz `Daily / Sync` |\n| **Review** | En menos de 24 h | hilo de la pareja |\n| **Demo** | Viernes | voz `Sala de Reuniones` |\n\n### 📜 Reglas de oro\n- **Si no está en el tablero, no existe.** No se trabaja de memoria.\n- **Los bloqueos se avisan el mismo día**, con destinatario y fecha.\n- **Todo bloqueo termina en «RESUELTO». Todo review, en veredicto.**\n- **Las parejas son públicas.** No hay canales privados de pareja.\n- **Enlaces, no copias.** Se comparte el issue o el PR, no el texto pegado.\n\n### 📖 Glosario\n**Contrato** — qué entrega y qué consume cada pareja al abrir el ciclo.\n**Bloqueo** — algo que espera a otra persona, con destinatario y fecha.\n**Swing** — corre en paralelo a una pareja y absorbe huecos.\n**DoD** — Definición de Hecho, en {{#calidad}}.\n-# ¿Dudas? {{#preguntas}} · ¿Qué significa «listo»? {{#calidad}}"
+            }
+          ]
+        },
+        {
+          "name": "reglas",
+          "emoji": "📜",
+          "type": "text",
+          "topic": "Normas de convivencia y trabajo · @PM · Lectura obligatoria antes de escribir",
+          "pins": [
+            {
+              "content": "📌 **Las reglas del juego**\n-# Convivencia, código y lo que hacemos cuando algo va mal\n\n### 🤝 Convivencia\n- **Respeto siempre.** Se critica el código, nunca a la persona.\n- **Cada cosa en su canal**: las dudas generales van a {{#preguntas}}.\n- **Las parejas son públicas**: no hay canales privados de pareja.\n- **Sin menciones masivas** (`@everyone` / `@here`) salvo en {{#anuncios}}.\n\n### 📌 Las tres reglas que sostienen todo lo demás\n1. **GitHub Projects es la fuente de verdad.** Si no está en el board, no existe.\n2. **Las decisiones se registran** en {{#decisiones}}. Si solo se habló, no cuenta.\n3. **Los bloqueos se avisan el mismo día** en tu hilo de {{#parejas}} y en {{#daily}}.\n\n### 🌿 Código y Git\n- Ramas: `feat/M2-asistencia-movil` · `fix/M3-redondeo-notas`\n- Commits: **Conventional Commits** — `feat:`, `fix:`, `docs:`, `test:`, `chore:`\n- PRs: `feat(M2): registro de asistencia móvil (#12)` · con descripción y captura\n- Nadie mergea su propio PR sin review de otra pareja.\n\n### 🧯 Cuando algo va mal\n- **¿No entendí?** Pregunta en {{#preguntas}} sin miedo.\n- **¿Me atasqué?** Escribe el bloqueo con destinatario y fecha; no desaparezcas.\n- **¿Me equivoqué?** Se avisa, se documenta y se aprende. No hay errores invisibles.\n\n-# Se espera: puntualidad con el daily, honestidad con el estado y cuidado con el otro."
+            },
+            {
+              "content": "📌 **GitHub: cómo trabajamos**\n-# Fork por persona · una tarjeta = una rama = un PR · `main` protegida\n\n### 🍴 1. Tu fork (una sola vez)\n- Abre el repo oficial y pulsa **Fork** en tu cuenta (no uses cuentas compartidas).\n- Clona tu fork y conecta el repo oficial:\n```bash\ngit clone https://github.com/TU-USUARIO/uneg-conecta-academico.git\ncd uneg-conecta-academico\ngit remote add upstream https://github.com/LatteMiguelangel/uneg-conecta-academico.git\n```\n\n### 🌿 2. Rama nueva desde `upstream/main`\n```bash\ngit fetch upstream\ngit switch -c feat/p4-rf04-registro upstream/main\n```\n- Nombres: `feat/...`, `fix/...`, `docs/...`, `chore/...` (pareja + RF si aplica).\n- **No trabajes en `main`**. Commits: `feat:`, `fix:`, `docs:`, `test:`, `chore:`.\n\n### 🔀 3. Push y Pull Request\n- `git push -u origin feat/p4-rf04-registro`\n- Abre el PR **de tu fork a `main`** del repo oficial; completa la plantilla, pon `Closes #N` y las etiquetas del issue.\n- Si `main` avanzó: `git fetch upstream && git rebase upstream/main` y `git push --force-with-lease`.\n\n### ✅ 4. Revisión y merge\n- **1 aprobación** de otra persona; nadie mergea su propio PR.\n- Mergean {{@DevOps}} o {{@PM}} con el PR actualizado y conversaciones resueltas.\n- Mueve tu tarjeta: **En review** al abrir el PR; **Hecho** al mergear.\n\n### 🤝 5. Conflictos y archivos compartidos\n- No toques código de otra pareja/módulo sin avisar en {{#integracion}}.\n- `.github/`, `scripts/`, configuración raíz, lockfiles y migraciones: avisa y requiere OK de DevOps/PM.\n- Conflictos: rebase y, si tocan archivos compartidos, coordina en {{#integracion}}.\n- Nunca subas secretos, tokens ni datos personales. Releases/tags: solo DevOps/PM."
+            }
+          ]
+        },
+        {
+          "name": "anuncios",
+          "emoji": "📢",
+          "type": "text",
+          "topic": "Anuncios oficiales del proyecto · @PM · Slowmode 1 h · Solo lectura",
+          "pins": [
+            {
+              "content": "📌 **Cómo se anuncia algo**\n-# Solo {{@PM}} publica aquí · el equipo lee y reacciona\n\n### 📣 Qué se anuncia\n- Cambios de alcance, fechas o prioridades.\n- Demos, sesiones y cierres de ciclo.\n- Cualquier cosa que cambie lo que el equipo hace mañana.\n\n### ✍️ Formato\n```\n[FECHA] **Título del anuncio**\nQué cambia: …\nA quién afecta: …\nQué tienes que hacer: …\nDónde está el detalle: enlace\n```\n\n### 🧭 Reglas del canal\n- **Lee y reacciona**; si quieres discutir un anuncio, abre la duda en {{#preguntas}}.\n- El anuncio vive en un solo sitio: si algo cambia, se edita ahí; no se duplica.\n- Lo que implique cambio de alcance o de contrato se registra también en {{#decisiones}}.\n\n-# ¿Dudas sobre un anuncio? → {{#preguntas}}"
+            }
+          ],
+          "slowmode": 3600
+        },
+        {
+          "name": "equipo",
+          "emoji": "👥",
+          "type": "text",
+          "topic": "Quién es quién: departamentos, parejas, etiquetas y alcance · @PM · Vigente: distribución v1",
+          "pins": [
+            {
+              "content": "📌 **Quién es quién**",
+              "image": "quien-es-quien.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "gestion",
+      "emoji": "🗃",
+      "name": "01 · GESTIÓN",
+      "access": "read",
+      "channels": [
+        {
+          "name": "sprint",
+          "emoji": "📅",
+          "type": "text",
+          "topic": "Objetivo del ciclo, fechas y capacidad · @PM · Se actualiza al abrir cada ciclo",
+          "pins": [
+            {
+              "content": "📌 **El ciclo en curso**\n-# Lo que se entrega se decide aquí; el estado real vive en GitHub Projects\n\n### 📅 El ciclo, de un vistazo\n| Momento | Qué pasa | Dónde |\n|---|---|---|\n| Lunes | Se abre el ciclo: objetivo, fechas y capacidad | {{#sprint}} |\n| Día a día | Cada pareja mueve sus tarjetas y firma su contrato | {{#backlog}} · {{#parejas}} |\n| Viernes | Demo: lo que funciona, en vivo | voz `Sala de Reuniones` |\n| Cierre | Se anota lo aprendido y lo que queda pendiente | {{#decisiones}} |\n\n### 🎯 Qué se publica aquí al abrir el ciclo\n- **Objetivo del ciclo** en una frase.\n- **Fechas** clave y **capacidad** de cada pareja.\n- **Riesgos** conocidos y quién los vigila.\n\n### 🧭 Reglas\n- Este canal comunica el sprint; no lo redefine. El detalle está en el board.\n- Si el objetivo cambia a mitad de ciclo, se anuncia en {{#anuncios}} y se registra en {{#decisiones}}.\n- ¿Qué incluye cada entrega? {{#backlog}} · ¿Qué tan listo está? {{#github-projects}}\n\n-# Estado de las tarjetas: siempre en GitHub Projects, nunca solo aquí."
+            }
+          ]
+        },
+        {
+          "name": "decisiones",
+          "emoji": "🧾",
+          "type": "text",
+          "topic": "Decisión / supuesto / validación pendiente · @PM · Toda decisión se registra aquí",
+          "pins": [
+            {
+              "content": "📌 **Cómo se registra una decisión**\n-# Toda decisión que cambie el plan se anota aquí. Si solo se habló, no existe.\n\n### ✍️ Plantilla\n```\nDECISIÓN: qué se decidió, en una frase\nCONTEXTO: qué problema resolvía\nSUPUESTO: en qué nos basamos (si cambia, se revisa)\nVALIDACIÓN PENDIENTE: quién debe confirmarlo y para cuándo\nAFECTA A: parejas, módulos o canales\nENLACE: issue, PR o hilo\n```\n\n### 🧭 Reglas\n- **Una decisión = un mensaje.** Se registra el mismo día en que se toma.\n- Si cambia el alcance de una pareja, se refleja en {{#equipo}} y en el board.\n- Si contradice una decisión anterior, se enlaza y se marca `reemplaza a`.\n- Lo que aún no es firme va como **supuesto**, no como hecho.\n\n-# ¿Quieres proponer una? Plantea la duda en {{#preguntas}} y trae la decisión escrita."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "producto",
+      "emoji": "🎯",
+      "name": "02 · PRODUCTO",
+      "access": "write",
+      "channels": [
+        {
+          "name": "backlog",
+          "emoji": "📋",
+          "type": "text",
+          "topic": "Board de GitHub Projects (fuente de verdad) · @PM · Solo lectura · Feed: {{#github-projects}}",
+          "pins": [
+            {
+              "content": "📌 **El tablero manda**\n-# GitHub Projects es la única fuente de verdad del trabajo · este canal es solo lectura\n\n### 🎛️ El tablero\n- **Tablero:** [UNEG Conecta Académico · Tablero](https://github.com/LatteMiguelangel/uneg-conecta-academico/projects)\n- **Repo:** [uneg-conecta-academico](https://github.com/LatteMiguelangel/uneg-conecta-academico)\n\n### 🗺️ Los estados de una tarjeta\n| Estado | Qué significa | Quién la mueve |\n|---|---|---|\n| **Backlog** | Está, pero aún no toca | {{@PM}} |\n| **Listo** | Tiene criterio de aceptación y pareja asignada | {{@PM}} + pareja |\n| **En curso** | Alguien la está haciendo ahora | la pareja |\n| **En review** | PR abierto esperando veredicto | quien revisa |\n| **Hecho** | Mergeado y verificado | la pareja |\n\n### 🔁 Cómo se mueve una tarjeta\n1. Todo trabajo entra por una tarjeta. Si no está, no existe.\n2. Una tarjeta = un issue = una rama = un PR.\n3. **WIP limitado:** máximo una tarjeta «En curso» por persona. Primero terminar; luego empezar.\n4. Los cambios de estado llegan solos a {{#github-projects}} (feed a las 10:00 y 20:00 VET).\n\n### 🔎 La etiqueta lo dice todo\n`module/M1`…`M5` · `rf/01`…`rf/14` · `squad/P1`…`P7` · `priority/P0-P2`\n\n-# ¿Dudas sobre una tarjeta? {{#preguntas}} · ¿Cómo se escribe el PR? {{#reglas}}"
+            }
+          ],
+          "access": "read"
+        },
+        {
+          "name": "diseno-ux",
+          "emoji": "🎨",
+          "type": "text",
+          "topic": "Flujos, wireframes y criterios de usabilidad · @UX-Lead @UX @UI · Respuesta < 24 h",
+          "pins": [
+            {
+              "content": "📌 **De la idea al criterio de aceptación**\n-# Flujos, wireframes y usabilidad · lidera {{@UX-Lead}} con {{@UX}} y {{@UI}}\n\n### 🎨 Cómo nace una pantalla\n1. **Problema** — qué le duele al usuario, en una frase.\n2. **Flujo** — los pasos, las decisiones y los estados: vacío, carga, error, listo.\n3. **Wireframe** — sin color ni tipografía final; primero la estructura.\n4. **Criterio de aceptación** — qué tiene que pasar para decir «está bien».\n5. **Revisión** — {{@Frontend}} confirma que se puede construir tal cual.\n\n### 📝 Plantilla para abrir un tema\n```\nPantalla: M2 · Registro de asistencia\nUsuario: docente que pasa lista en 10 segundos\nEstados: vacío / buscando / registrada / error sin red\nCriterio de aceptación: …\nDuda abierta: …\n```\n\n### 🧭 Reglas\n- Una captura o prototipo vale más que un párrafo; si es un enlace, mejor.\n- Lo que afecte a varios módulos se copia a {{#decisiones}}.\n- Los hallazgos de pruebas de usabilidad van a {{#calidad}}.\n\n-# ¿Falta un componente? {{#frontend}} · ¿Duda de reglas? {{#preguntas}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "desarrollo",
+      "emoji": "🔧",
+      "name": "03 · DESARROLLO",
+      "access": "write",
+      "channels": [
+        {
+          "name": "dev-general",
+          "emoji": "💬",
+          "type": "text",
+          "topic": "Coordinación y bloqueos técnicos · Todo el equipo · Contratos: {{#integracion}}",
+          "pins": [
+            {
+              "content": "📌 **Coordinación técnica**\n-# El punto de encuentro de todo el equipo de desarrollo\n\n### 💬 Qué va aquí\n- **Bloqueos técnicos que afecten a más de una pareja**: aquí, el mismo día.\n- **Avisos de cambios** que otros deban saber: dependencias, entornos, migraciones.\n- **Decisiones técnicas rápidas**: se discuten aquí; si cambian el plan, se registran en {{#decisiones}}.\n\n### 🚦 Un bloqueo, bien escrito\n```\nBloqueo: qué necesito para seguir\nAfecta a: qué tarea o pareja\nNecesito: a quién o qué\nDesde: desde cuándo estoy parado\n```\n\n### 🧭 Dónde NO va cada cosa\n- Contratos entre módulos → {{#integracion}}\n- Código de una parte → {{#frontend}} o {{#backend}}\n- Estado de tareas → {{#github-projects}}\n\n-# ¿Nadie responde en 24 h? Escala en {{#preguntas}} o avisa al {{@PM}}."
+            }
+          ]
+        },
+        {
+          "name": "frontend",
+          "emoji": "🧩",
+          "type": "text",
+          "topic": "UI, componentes y estilos · @Frontend · Respuesta < 24 h",
+          "pins": [
+            {
+              "content": "📌 **Frontend**\n-# La parte que la gente ve, toca y entiende · {{@Frontend}} + {{@FullStack}}\n\n### 🧩 Qué se trabaja aquí\n- Componentes de UI, estados de pantalla y estilos.\n- Accesibilidad, responsive y rendimiento percibido.\n- Integración con la API: se consume, no se adivina.\n\n### 📝 Plantilla de cambio de UI\n```\nPantalla / componente: …\nEstados: vacío · carga · error · listo\nCriterio de aceptación: …\nCaptura o prototipo: enlace\nDepende de: backend (endpoint) / diseño\n```\n\n### 🧭 Reglas\n- **Primero el estado vacío y el de error.** Lo bonito viene después.\n- Todo cambio de contrato con backend se avisa en {{#integracion}}.\n- El diseño manda hasta que {{@UX-Lead}} diga otra cosa; las dudas de UX van a {{#diseno-ux}}.\n\n-# ¿Qué está construido? {{#github-projects}} · ¿Qué sigue? {{#backlog}}"
+            }
+          ]
+        },
+        {
+          "name": "backend",
+          "emoji": "🗄",
+          "type": "text",
+          "topic": "API, persistencia y reglas de negocio · @Backend · Respuesta < 24 h",
+          "pins": [
+            {
+              "content": "📌 **Backend**\n-# API, persistencia y reglas de negocio · {{@Backend}} + {{@FullStack}}\n\n### 🗄️ Qué se trabaja aquí\n- API, modelo de datos y reglas de negocio.\n- Autenticación, permisos y validaciones.\n- Rendimiento y errores con mensajes que sirvan a quien consume.\n\n### 📝 Plantilla de cambio de API\n```\nEndpoint: GET /api/asistencia?curso=…\nRegla de negocio: …\nErrores: 400 / 403 / 409 → cuándo ocurre cada uno\nSeguridad: permisos por rol que aplican\nImpacto en frontend: sí / no\n```\n\n### 🧭 Reglas\n- **Un cambio de contrato se anuncia antes de implementarlo** en {{#integracion}}.\n- **Seguridad y trazabilidad**: el modelo es de P3 ({{@Security}}); ninguna pareja lo cambia por su cuenta.\n- Toda validación vive en el backend; el frontend valida para ayudar, no para decidir.\n\n-# ¿Qué está construido? {{#github-projects}} · ¿Contratos? {{#integracion}}"
+            }
+          ]
+        },
+        {
+          "name": "integracion",
+          "emoji": "🔗",
+          "type": "text",
+          "topic": "Contratos entre módulos, E2E, release y observabilidad · @P7 · Bloqueos < 4 h",
+          "pins": [
+            {
+              "content": "📌 **Integración y entrega**\n-# El puente entre las parejas · la lleva {{@P7}} con {{@Swing}} de apoyo\n\n### 🔗 Qué se acuerda aquí\n| Acuerdo | Ejemplo |\n|---|---|\n| **Contrato entre módulos** | evento `asistencia.registrada`: campos y quién lo emite |\n| **Punto de integración** | ambiente de staging y datos de prueba |\n| **Checklist de release** | migraciones, variables, verificación y vuelta atrás |\n\n### 📦 Checklist antes de dar por entregado\n- ▢ Contrato acordado con la pareja que consume\n- ▢ Pruebas E2E en verde en el ambiente de integración\n- ▢ Variables y migraciones documentadas\n- ▢ Observabilidad: qué registra y dónde se ve un fallo\n- ▢ Vuelta atrás posible sin drama\n\n### 🧭 Reglas\n- Un contrato que no está escrito aquí no existe.\n- **Bloqueos de integración: respuesta en menos de 4 h.**\n- Un fallo en staging se reporta con pasos para reproducirlo.\n\n-# ¿Calidad? {{#calidad}} · ¿Estado de las tarjetas? {{#github-projects}}"
+            }
+          ]
+        },
+        {
+          "name": "github-projects",
+          "emoji": "🤖",
+          "type": "text",
+          "topic": "Feed de GitHub Projects y PRs · Webhook · 10:00 y 20:00 VET · Estado: {{#backlog}}",
+          "pins": [
+            {
+              "content": "📌 **Cómo leer el feed**\n-# Los cambios del board llegan solos dos veces al día: 10:00 y 20:00 VET · este canal es solo lectura\n\n### 🎛️ El tablero\n- **Tablero:** [UNEG Conecta Académico · Tablero](https://github.com/LatteMiguelangel/uneg-conecta-academico/projects)\n- **Repo:** [uneg-conecta-academico](https://github.com/LatteMiguelangel/uneg-conecta-academico) · los cambios de estado se hacen en el tablero, no aquí.\n\n### 🤖 Qué es este canal\nUn **webhook** publica aquí los cambios de estado de las tarjetas de GitHub Projects. No escribe nadie del equipo: es el eco del tablero. Solo avisa cuando una tarjeta **entra**, **cambia de estado** o **sale** del tablero; si no hay cambios, no publica nada.\n\n### 🗺️ Cómo leer cada aviso\n| Dice | Significa |\n|---|---|\n| **➕ nuevo en Backlog** | Entró una tarjeta al tablero; aún no toca |\n| **→ Listo** | Tiene criterio de aceptación y pareja asignada |\n| **→ En curso** | La pareja la tomó; ya hay alguien trabajando |\n| **→ En review** | Hay PR abierto esperando veredicto · menos de 24 h |\n| **→ Hecho** | Mergeado y verificado · se puede mostrar |\n| **➖ salió del tablero** | La tarjeta se archivó o se quitó del proyecto |\n\n### ⏱️ Cuándo llega\n- El feed revisa el tablero a las **10:00 y 20:00 (hora de Venezuela)**; GitHub puede tardar unos minutos en ejecutarlo.\n- La primera vez publica un resumen «Feed conectado» con el total de tarjetas.\n\n### 🧭 Reglas\n- **Para mover una tarjeta, ve a GitHub Projects.** Aquí no se escribe.\n- El feed avisa; el tablero manda. Si hay diferencia, gana el tablero.\n- Un cambio raro se comenta en {{#dev-general}} o en el hilo de la pareja.\n- Los eventos de repositorio (push, PR, releases) van aparte, con la app oficial de GitHub en este mismo canal.\n\n-# ¿Duda sobre una tarjeta? {{#preguntas}} · ¿Qué se entrega? {{#backlog}}"
+            }
+          ],
+          "access": "read"
+        }
+      ]
+    },
+    {
+      "key": "calidad",
+      "emoji": "🧪",
+      "name": "04 · CALIDAD",
+      "access": "write",
+      "channels": [
+        {
+          "name": "calidad",
+          "emoji": "✅",
+          "type": "text",
+          "topic": "Estrategia de pruebas, criterios de aceptación y regresión · @QA-Lead @Tester · Respuesta < 24 h",
+          "pins": [
+            {
+              "content": "📌 **Calidad y definición de hecho**\n-# Cómo sabemos que algo funciona de verdad · lidera {{@QA-Lead}} con {{@Tester}}\n\n### ✅ Definición de Hecho (DoD)\nUna tarea está **Hecha** cuando:\n- ▢ Hace lo que dice su criterio de aceptación y está probado.\n- ▢ Tiene pruebas automáticas donde aportan (no por rellenar).\n- ▢ El PR fue revisado por otra pareja y mergeado.\n- ▢ La tarjeta está en **Hecho** en GitHub Projects.\n\n### 🧪 Quién prueba qué\n- Cada pareja prueba lo suyo antes de abrir el PR.\n- **{{@QA-Lead}}** define la estrategia de pruebas y los criterios de aceptación.\n- **{{@Tester}}** cubre integración y E2E: lo que cruza de un módulo a otro.\n- Un bug concreto se reporta como issue en GitHub Projects, con pasos para reproducirlo.\n\n### 📝 Reporte de bug\n```\nEsperaba: …\nPasó: …\nPasos: 1) … 2) … 3) …\nVisto en: versión / ambiente\n```\n\n-# ¿Hallazgos de usabilidad? {{#diseno-ux}} · ¿Situaciones raras? {{#preguntas}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "colaboracion",
+      "emoji": "🤝",
+      "name": "05 · COLABORACIÓN",
+      "access": "write",
+      "channels": [
+        {
+          "name": "daily",
+          "emoji": "🌅",
+          "type": "text",
+          "topic": "Daily asíncrono antes de las 10:00 · Todo el equipo · Parejas: {{#parejas}}",
+          "pins": [
+            {
+              "content": "📌 **El ritual de las 10:00**\n-# Tres líneas, cada mañana, antes de las 10:00 · todo el equipo\n\n### 🌅 Formato\n```\nAyer: qué cerré\nHoy: qué voy a cerrar\nBloqueo: qué me frena y a quién necesito\n```\nSi no hay bloqueos, se escribe **«sin bloqueos»**. El detalle vive en {{#parejas}} y en GitHub Projects.\n\n### 🧭 Reglas\n- **Es asíncrono**: no se responde a cada daily; se lee.\n- **Antes de las 10:00**, aunque hayas avanzado poco. La constancia vale más que el resumen brillante.\n- Un bloqueo se **repite aquí** hasta que se resuelva, y se anota también en tu hilo de {{#parejas}}.\n- Un daily no es un informe: es el mapa del día para que nadie reme solo.\n\n### 🎯 Ejemplo real\n```\nAyer: endpoint de registro de asistencia y validación de duplicados\nHoy: cola offline y reintentos\nBloqueo: falta token válido en staging (necesito a P1)\n```\n\n-# ¿Te trabaste? {{#preguntas}} · ¿Qué está pasando? {{#github-projects}}"
+            }
+          ]
+        },
+        {
+          "name": "parejas",
+          "emoji": "👫",
+          "type": "forum",
+          "topic": "Un hilo por pareja: contrato, daily, bloqueos, PRs · Todo el equipo · Etiquetas P1…P7, contrato, bloqueo, review, demo · Guía fijada arriba",
+          "tags": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "contrato",
+            "bloqueo",
+            "review",
+            "demo"
+          ],
+          "forum_guide": {
+            "title": "🧭 Guía del foro · cómo trabajar en pareja",
+            "tags": [
+              "contrato"
+            ],
+            "image": "portada-parejas.png",
+            "content": "📌 **Cómo trabajar en pareja**\n\n-# Un hilo por pareja. Si no está en el hilo, no pasó.\n\n### 1 · El contrato (inicio de ciclo)\n```\nCONTRATO · P4 · M2 Asistencia\nAlcance: RF-03, RF-04\nEntregamos: API de asistencia + pantalla móvil\nConsumimos de P1: auth y RBAC\nDamos a P2: evento asistencia.registrada\nCriterio de hecho: …\nRiesgo: …\n```\nP1 va primero: medio equipo consume su plataforma.\n\n### 2 · La nota diaria (3 líneas)\n```\nP4 · día 12\nAyer: endpoint de registro\nHoy: cola offline\nBloqueo: ninguno · PR #48 en review\n```\n\n### 3 · El bloqueo (el mismo día)\n```\nBLOQUEO · P4\nQué: no puedo probar sin token en staging\nNecesito: P1 · /auth/refresh desplegado\nPara: mañana 10:00\n```\nSe responde en el hilo y cierra con **RESUELTO**. SLA: 4 h.\n\n### 4 · El review\n```\nREVIEW · P4 → P7\nPR: #48 · feat(M2): registro de asistencia\nMirar: manejo del 409\nBloquea merge: sí\nVeredicto: pendiente\n```\nVeredicto en menos de 24 h.\n\n### 5 · La demo\n```\nDEMO · P5\nMuestra: nota con ponderaciones\nConduce: Rafael · 4 min\n```\n\n### Reglas de la casa\n- **Público.** No hay canales ni hilos privados de pareja.\n- **Enlaces, no copias.** Issue o PR de GitHub.\n- **Una tarea = un issue.** El hilo no reemplaza al board.\n- Lo que cambia el alcance → {{#decisiones}}. Contratos entre módulos → {{#integracion}}.\n\n-# Posts sueltos del foro: bloqueo que afecta a varias parejas · review cruzado · guion de demo."
+          }
+        },
+        {
+          "name": "preguntas",
+          "emoji": "❓",
+          "type": "text",
+          "topic": "Dudas generales del equipo · Todo el equipo · Respuesta < 24 h",
+          "pins": [
+            {
+              "content": "📌 **Cómo preguntar para que te respondan**\n-# Dudas generales del equipo · respuesta en menos de 24 h\n\n### 🧭 Cómo preguntar bien\n1. **Contexto** — qué estás intentando hacer y por qué.\n2. **Intento** — qué probaste y qué esperabas que pasara.\n3. **Error** — el mensaje exacto o la captura, no el resumen.\n4. **Pregunta** — una sola, concreta.\n\n### ✍️ Plantilla\n```\nQuiero: …\nIntenté: …\nPasa: …\nPregunta: …\n```\n\n### 🧭 Reglas\n- **Pregunta antes de que se te vaya la mañana.** Una hora atascado es suficiente.\n- Una duda = un tema. Si aparece otra duda, otro mensaje.\n- Si la respuesta cambia el alcance o un contrato, se copia a {{#decisiones}}.\n- Si la respuesta sirve a más gente, compártela aquí.\n\n-# ¿Cómo hago X? {{#reglas}} · ¿Qué se decidió? {{#decisiones}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "cliente",
+      "emoji": "📣",
+      "name": "06 · CLIENTE",
+      "access": "read",
+      "channels": [
+        {
+          "name": "novedades-cliente",
+          "emoji": "📨",
+          "type": "text",
+          "topic": "Actualizaciones para la clienta · @PM · Solo lectura · @Cliente se activa después",
+          "pins": [
+            {
+              "content": "📌 **Qué le contamos a Karla**\n-# Solo {{@PM}} publica aquí · lo que el proyecto muestra hacia afuera\n\n### 📨 Qué es este canal\nEl resumen para la clienta: avances por ciclo y avisos de demos. Karla López Bello es clienta y asesora; **no escribe aquí** hasta que se abra su rol `@Cliente` (más adelante).\n\n### ✍️ Formato\n```\nCiclo N · resumen\n✅ Ya se puede ver: …\n🔧 En construcción: …\n📅 Próxima demo: fecha y hora\n```\n\n### 🧭 Reglas\n- **Sin jerga ni siglas del equipo.** Si Karla tiene que preguntar qué significa, no está listo.\n- Se habla de lo que **se puede ver y probar**, no de horas invertidas.\n- Una actualización por ciclo, más un aviso antes de cada demo.\n\n-# ¿Quieres proponer contenido? {{#preguntas}} o al {{@PM}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "voz",
+      "emoji": "🔊",
+      "name": "VOZ",
+      "access": "none",
+      "channels": [
+        {
+          "name": "Daily / Sync",
+          "emoji": "🎙",
+          "type": "voice"
+        },
+        {
+          "name": "Pair Programming",
+          "emoji": "💻",
+          "type": "voice"
+        },
+        {
+          "name": "Sala de Reuniones",
+          "emoji": "🪑",
+          "type": "voice"
+        }
+      ]
+    },
+    {
+      "key": "admin",
+      "emoji": "🔒",
+      "name": "ADMIN",
+      "access": "private",
+      "channels": [
+        {
+          "name": "admin-pm",
+          "emoji": "🔐",
+          "type": "text",
+          "topic": "Canal privado del PM: 1:1s, seguimiento y evaluación · @PM · No accesible al equipo",
+          "pins": [
+            {
+              "content": "📌 **El cuarto del PM**\n-# Solo {{@PM}} tiene acceso. Ni el equipo ni las parejas pueden verlo.\n\n### 🔐 Qué se guarda aquí\n- **1:1s:** acuerdos y próximos pasos de cada conversación individual.\n- **Seguimiento:** quién va cargada, quién necesita apoyo.\n- **Evaluación:** evidencias y notas del ciclo.\n\n### 🧭 Reglas\n- **No cuenta lo que se dice; cuenta lo que se acuerda.** Cada 1:1 termina con dos o tres próximos pasos fechados.\n- **Se guarda el hecho, no la etiqueta.** «Entregó tarde dos veces» sirve; «es flojo» no.\n- Si un tema de aquí afecta al equipo, se convierte en decisión en {{#decisiones}} o en ajuste de alcance en {{#equipo}}; las notas no se comentan.\n- Lo que necesita apoyo de otra pareja se convierte en acuerdo en {{#parejas}}.\n\n-# Este canal no es un filtro: lo que hay que decir se dice en {{#parejas}}."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

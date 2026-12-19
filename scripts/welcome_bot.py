@@ -181,9 +181,9 @@ def build_welcome(member, channels):
     gh = channels.get("github-projects")
     links = []
     if reglas:
-        links.append(f"1️⃣ Lee las reglas en <#{reglas['id']}>")
+        links.append(f"1️⃣ Lee las reglas y el flujo de trabajo (fork → rama → PR) en <#{reglas['id']}>")
     else:
-        links.append("1️⃣ Lee las reglas del servidor")
+        links.append("1️⃣ Lee las reglas del servidor y el flujo de trabajo (fork → rama → PR)")
     if equipo:
         links.append(f"2️⃣ Preséntate en <#{equipo['id']}>")
     else:
