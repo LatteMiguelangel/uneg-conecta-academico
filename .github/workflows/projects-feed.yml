@@ -1,0 +1,52 @@
+name: Feed del tablero → Discord
+
+# Publica en #github-projects los cambios de estado del tablero dos veces al día:
+#   10:00 y 20:00 hora de Venezuela (VET = UTC-4)
+#   → 14:00 UTC y 00:00 UTC
+# GitHub puede retrasar unos minutos las ejecuciones programadas.
+# En repos públicos los minutos son gratis; si el repo pasa 60 días sin
+# actividad, GitHub desactiva los workflows programados (se reactivan a mano).
+
+on:
+  schedule:
+    - cron: "0 14 * * *"   # 10:00 VET
+    - cron: "0 0 * * *"    # 20:00 VET
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: projects-feed
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el kit
+        uses: actions/checkout@v5
+
+      - name: Restaurar la última foto del tablero
+        uses: actions/cache/restore@v5
+        with:
+          path: feed-state.json
+          key: feed-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            feed-state-
+
+      - name: Publicar cambios en Discord
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_OWNER: ${{ vars.PROJECT_OWNER || github.repository_owner }}
+          PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 scripts/feed_projects.py --state feed-state.json
+
+      - name: Guardar la foto del tablero
+        if: success()
+        uses: actions/cache/save@v5
+        with:
+          path: feed-state.json
+          key: feed-state-${{ github.run_id }}-${{ github.run_attempt }}
