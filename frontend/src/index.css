@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import './styles/tokens.css';
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+
+  --color-prusia: var(--prusia);
+  --color-oceano: var(--oceano);
+  --color-francia: var(--francia);
+  --color-aciano: var(--aciano);
+  --color-pervinca: var(--pervinca);
+
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-control: var(--line-control);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-disabled: var(--fg-disabled);
+  --color-accent: var(--accent);
+  --color-focus: var(--focus);
+  --color-focus-ring: var(--focus-ring);
+  --color-scrim: var(--scrim);
+  --color-row-alt: var(--row-alt);
+  --color-row-selected: var(--row-selected);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-line: var(--primary-line);
+  --color-secondary-bg: var(--secondary-bg);
+  --color-secondary-fg: var(--secondary-fg);
+  --color-critical-line: var(--critical-line);
+  --color-danger-solid: var(--danger-solid);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-line: var(--warning-line);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-line: var(--info-line);
+  --color-risk: var(--risk);
+  --color-risk-soft: var(--risk-soft);
+  --color-risk-line: var(--risk-line);
+  --color-attended: var(--attended);
+  --color-attended-soft: var(--attended-soft);
+  --color-attended-line: var(--attended-line);
+  --color-graded: var(--graded);
+
+  --color-shell: var(--shell);
+  --color-shell-fg: var(--shell-fg);
+  --color-shell-muted: var(--shell-muted);
+  --color-shell-item: var(--shell-item);
+  --color-shell-line: var(--shell-line);
+  --color-shell-active: var(--shell-active);
+  --color-shell-active-line: var(--shell-active-line);
+  --color-shell-well: var(--shell-well);
+  --color-shell-well-line: var(--shell-well-line);
+  --color-nav-active: var(--nav-active);
+  --color-nav-active-soft: var(--nav-active-soft);
+
+  --radius-tab: 10px;
+  --radius-control: 12px;
+  --radius-panel: 16px;
+  --radius-card: 22px;
+
+  --shadow-card: var(--elev-card);
+  --shadow-overlay: var(--elev-overlay);
+  --shadow-focus: 0 0 0 3px var(--focus-ring);
+  --shadow-primary: inset 0 1px 0 var(--primary-highlight);
+
+  --text-display: 3.5rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 500;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h1--font-weight: 500;
+  --text-h2: 1.625rem;
+  --text-h2--line-height: 1.12;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 500;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 500;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.45;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.3;
+}
+
+@layer base {
+  body {
+    background: var(--ground);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::placeholder {
+    color: var(--fg-muted);
+    opacity: 1;
+  }
+}
