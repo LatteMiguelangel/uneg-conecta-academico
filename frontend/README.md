@@ -4,7 +4,7 @@ Sistema de diseño `01_Kit_Base` en código: tokens claro/oscuro, los siete comp
 
 ## Requisitos
 
-Node.js 20.19+ o 22.12+.
+Node.js 22.22+, 24 o 26+.
 
 ## Comandos
 

@@ -37,6 +37,8 @@ export function Shells() {
         <div id="shell-escritorio" className="overflow-x-auto rounded-panel border border-line">
           <div className="h-225 min-w-240">
             <DesktopShell
+              embedded
+              navLabel="Principal (muestra de escritorio)"
               groups={groups}
               user={{ initials: 'CR', name: 'Carmen Rondón', role: 'Docente · Informática' }}
               greeting={
@@ -60,7 +62,15 @@ export function Shells() {
 
       <Card title="Shell móvil" description="Barra superior y navegación inferior de 4 a 5 destinos. Referencia de diseño: 390 × 844.">
         <div id="shell-movil" className="h-211 w-full max-w-97.5 overflow-hidden rounded-panel border border-line">
-          <MobileShell title="Inicio" subtitle="Lapso 2026-II · Semana 9 de 16" items={items} userInitials="DM" unreadCount={2}>
+          <MobileShell
+            embedded
+            navLabel="Principal (muestra móvil)"
+            title="Inicio"
+            subtitle="Lapso 2026-II · Semana 9 de 16"
+            items={items}
+            userInitials="DM"
+            unreadCount={2}
+          >
             <Placeholder icon={<Icon name="phone" />}>
               Cada módulo diseña aquí su pantalla. El shell aporta la barra superior y la navegación inferior.
             </Placeholder>

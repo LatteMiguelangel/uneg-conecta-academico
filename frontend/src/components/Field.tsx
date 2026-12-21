@@ -30,7 +30,7 @@ function FieldShell({
   const generatedId = useId()
   const controlId = id ?? generatedId
   const messageId = `${controlId}-message`
-  const hasMessage = Boolean(error ?? hint)
+  const hasMessage = Boolean(error || hint)
 
   return (
     <div className={`flex flex-col gap-1.5 ${className ?? ''}`}>
