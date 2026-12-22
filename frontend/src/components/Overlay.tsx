@@ -27,15 +27,17 @@ function Overlay({ open, onClose, title, footer, children, placement }: OverlayP
     if (!open && dialog.open) dialog.close()
   }, [open, nativeCloses])
 
+  // File pickers and nested dialogs send their own cancel and close events through here too.
   function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
+    if (event.target !== event.currentTarget) return
     event.preventDefault()
     onClose()
   }
 
   // The browser can close the dialog on its own (a second Escape, a form with method="dialog").
   // Counting those closes re-runs the effect so the element follows `open` again.
-  function handleNativeClose() {
-    if (!open) return
+  function handleNativeClose(event: SyntheticEvent<HTMLDialogElement>) {
+    if (!open || event.target !== event.currentTarget) return
     onClose()
     setNativeCloses((count) => count + 1)
   }
@@ -57,9 +59,9 @@ function Overlay({ open, onClose, title, footer, children, placement }: OverlayP
       onClose={handleNativeClose}
       onMouseDown={handleMouseDown}
       onClick={handleBackdropClick}
-      className={`border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-scrim ${placements[placement]}`}
+      className={`flex-col border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-scrim open:flex ${placements[placement]}`}
     >
-      <div className="flex h-full flex-col">
+      <div className="flex min-h-0 flex-1 flex-col">
         <header className="flex items-center gap-3 border-b border-line py-3 pr-3 pl-5">
           <h2 id={titleId} className="flex-1 text-lg leading-tight font-medium tracking-[-0.01em]">
             {title}

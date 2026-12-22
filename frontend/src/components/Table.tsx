@@ -27,8 +27,10 @@ const headers = {
 }
 
 export function Table<T>({ caption, columns, rows, rowKey, header = 'strong', selectedKey, empty }: TableProps<T>) {
+  const selectionColumn = columns.find((column) => column.rowHeader) ?? columns[0]
+
   return (
-    <div className="overflow-x-auto rounded-panel border border-line">
+    <div className="relative overflow-x-auto rounded-panel border border-line">
       <table aria-label={caption} className="w-full border-separate border-spacing-0 tabular-nums">
         <thead>
           <tr>
@@ -51,7 +53,6 @@ export function Table<T>({ caption, columns, rows, rowKey, header = 'strong', se
             return (
               <tr
                 key={key}
-                aria-selected={selected ? true : undefined}
                 className={`group ${selected ? 'bg-row-selected' : header === 'strong' ? 'even:bg-row-alt' : ''}`}
               >
                 {columns.map((column) => {
@@ -63,6 +64,7 @@ export function Table<T>({ caption, columns, rows, rowKey, header = 'strong', se
                       className={`border-b border-line px-4 py-3 group-last:border-b-0 ${column.align === 'right' ? 'text-right' : 'text-left'} ${column.muted ? 'font-normal text-fg-muted' : 'font-medium'}`}
                     >
                       {column.cell(row)}
+                      {selected && column === selectionColumn && <span className="sr-only"> (fila seleccionada)</span>}
                     </Cell>
                   )
                 })}

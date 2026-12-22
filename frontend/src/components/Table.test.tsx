@@ -39,9 +39,8 @@ describe('Table', () => {
 
   it('marks only the selected row', () => {
     render(<Table caption="Estudiantes" columns={columns} rows={rows} rowKey={(row) => row.id} selectedKey="02" />)
-    const [, first, second] = screen.getAllByRole('row')
-    expect(first).not.toHaveAttribute('aria-selected')
-    expect(second).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('rowheader', { name: 'María Fernanda Rojas' })).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: 'José Gregorio Salazar (fila seleccionada)' })).toBeInTheDocument()
   })
 
   it('keeps the header and shows the empty state when there are no rows', () => {
