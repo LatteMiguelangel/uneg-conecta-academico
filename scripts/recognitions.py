@@ -15,6 +15,7 @@ Variables de entorno:
     PROJECT_OWNER          dueño del proyecto (LatteMiguelangel)
     PROJECT_NUMBER         número del proyecto (3)
     DISCORD_RECONOCIMIENTOS_WEBHOOK_URL  webhook de #reconocimientos
+    DISCORD_TEAM_IDS       opcional; JSON {nombre: discord_id} para mencionar integrantes
     GITHUB_GRAPHQL_URL     opcional
 
 Solo biblioteca estándar de Python 3.
@@ -24,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -40,6 +42,18 @@ PAIR_THRESHOLDS = (3, 5, 7, 10)
 TOTAL_THRESHOLDS = (1, 5, 10, 20, 30, 50)
 RF_THRESHOLDS = (1, 5, 10, 14)
 ORDER = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "Swing"]
+GIF_URL = ("https://raw.githubusercontent.com/LatteMiguelangel/"
+           "uneg-conecta-academico/main/assets/discord/logro.gif")
+PAIR_MEMBERS = {
+    "P1": [("Gabriel", "Gabriel Hernández"), ("Ruben", "Ruben Aronico")],
+    "P2": [("Jose", "José Silva"), ("Sebastian", "Sebastián Ruiz")],
+    "P3": [("Ana", "Ana Santamaría"), ("Joey", "Joey Daniels")],
+    "P4": [("Miguelangel", "Miguelangel Leonet"), ("Ines", "Inés Sánchez")],
+    "P5": [("Rafael", "Rafael"), ("Adrian", "Adrian Reina")],
+    "P6": [("Arnaldo", "Arnaldo Perdomo"), ("Santiago", "Santiago")],
+    "P7": [("Ronniel", "Ronniel Albornoz"), ("Fender", "Fender Urbano")],
+    "Swing": [("Elishama", "Elishama Muñoz")],
+}
 
 
 def _hecho(item):
@@ -51,13 +65,78 @@ def _en_curso(item):
 
 
 def pareja_of(item):
+    """Devuelve el código canónico de pareja: P1…P7, Swing o Sin pareja.
+
+    Acepta tanto el valor antiguo «P3» como el nuevo «P3 (Ana, Joey)» y la
+    etiqueta squad/P3 como respaldo.
+    """
     p = item.get("pareja")
     if p:
-        return str(p)
+        raw = str(p).strip()
+        m = re.match(r"^(P[1-7]|Swing)\b", raw)
+        if m:
+            return m.group(1)
+        return raw
     for label in item.get("labels") or []:
         if label.casefold().startswith("squad/"):
             return label.split("/", 1)[1].strip() or "Sin pareja"
     return "Sin pareja"
+
+
+def pair_names(pair):
+    members = PAIR_MEMBERS.get(pair)
+    if not members:
+        return ""
+    return " + ".join(name for _, name in members)
+
+
+def pair_label(pair):
+    names = pair_names(pair)
+    return f"{pair} · {names}" if names else pair
+
+
+def _team_ids():
+    raw = (os.environ.get("DISCORD_TEAM_IDS") or "").strip()
+    if not raw:
+        return {}
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    out = {}
+    for k, v in data.items():
+        v = str(v or "").strip()
+        if v.isdigit():
+            out[str(k)] = v
+    return out
+
+
+def pair_mentions(pair, team_ids):
+    ids = []
+    for persona, _name in PAIR_MEMBERS.get(pair, []):
+        uid = (team_ids or {}).get(persona)
+        if uid and uid not in ids:
+            ids.append(uid)
+    return ids
+
+
+def _celebration_embed(title, description, url=None):
+    embed = {
+        "title": title,
+        "description": description,
+        "color": 0xF1C40F,
+        "image": {"url": GIF_URL},
+        "footer": {"text": "UNEG Conecta Académico · ¡A Hecho!"},
+    }
+    if url:
+        embed["url"] = url
+    return embed
+
+
+def _celebration(content, mentions=None, embed=None):
+    return {"content": content, "mentions": list(mentions or []), "embed": embed}
 
 
 def modulo_of(item):
@@ -131,7 +210,7 @@ def ranking_message(items, now):
             extra.append(f"{row['hechas']} en Hecho")
             if row["curso"]:
                 extra.append(f"{row['curso']} en curso")
-            lines.append(f"{icon} **{pair}** · " + " · ".join(extra))
+            lines.append(f"{icon} **{pair_label(pair)}** · " + " · ".join(extra))
     else:
         lines.append("")
         lines.append("Aún no hay tarjetas en Hecho ni en curso. ¡La primera cuenta doble! 🚀")
@@ -189,7 +268,8 @@ def _save_state(path, state):
         raise
 
 
-def milestone_messages(old_items, new_items):
+def milestone_messages(old_items, new_items, team_ids=None):
+    team_ids = team_ids or {}
     msgs = []
     newly_done = []
     for iid, item in new_items.items():
@@ -199,16 +279,34 @@ def milestone_messages(old_items, new_items):
 
     for item in sorted(newly_done, key=lambda x: (pareja_of(x), _shorten(x.get("title"), 200))):
         pair = pareja_of(item)
+        names = pair_names(pair) or pair
+        ids = pair_mentions(pair, team_ids)
         mod = modulo_of(item)
         rf = _rf_code(item)
         title = _shorten(item.get("title"), 72)
         label = f"{rf} · {title}" if rf else title
-        link = fp._link(item)
-        suffix = " · ".join(x for x in [mod, pair, link] if x)
-        line = f"🎉 **¡A Hecho!** · **{label}**"
-        if suffix:
-            line += f"\n-# {suffix}"
-        msgs.append(line)
+        url = item.get("url")
+        assignees = []
+        for a in item.get("assignees") or []:
+            if isinstance(a, dict):
+                nm = a.get("name") or a.get("login")
+            else:
+                nm = str(a)
+            if nm and nm not in assignees:
+                assignees.append(str(nm))
+
+        content = f"🎉 **¡A Hecho!** · **{pair_label(pair)}**"
+        if ids:
+            content += "\n" + " ".join(f"<@{uid}>" for uid in ids)
+        desc = [f"**{label}**", f"👥 Responsables: **{names}** ({pair})"]
+        if assignees:
+            desc.append(f"🙌 Asignados en GitHub: {', '.join(assignees)}")
+        if mod:
+            desc.append(f"📦 Módulo: **{mod}**")
+        if url:
+            desc.append(f"[Ver tarjeta]({url})")
+        embed = _celebration_embed(f"🏆 ¡Logro desbloqueado! · {pair}", "\n".join(desc), url)
+        msgs.append(_celebration(content, ids, embed))
 
     def counts(items):
         per_pair = {}
@@ -226,23 +324,47 @@ def milestone_messages(old_items, new_items):
 
     for threshold in TOTAL_THRESHOLDS:
         if total_old < threshold <= total_new:
-            msgs.append(f"🚀 **Hito del equipo:** ¡{threshold} tarjeta{'s' if threshold != 1 else ''} en Hecho! "
-                        f"Sigan así, UNEG Conecta Académico 💪")
+            content = (f"🚀 **Hito del equipo:** ¡{threshold} tarjeta{'s' if threshold != 1 else ''} en Hecho! "
+                       f"Sigan así, UNEG Conecta Académico 💪")
+            embed = _celebration_embed(
+                "🚀 ¡Hito del equipo!",
+                f"**{threshold} tarjeta{'s' if threshold != 1 else ''} en Hecho** · "
+                "UNEG Conecta Académico sigue imparable. 💪",
+            )
+            msgs.append(_celebration(content, [], embed))
+
     for pair in _sort_pairs(set(old_pair) | set(new_pair)):
         o = old_pair.get(pair, 0)
         n = new_pair.get(pair, 0)
         for threshold in PAIR_THRESHOLDS:
             if o < threshold <= n:
-                msgs.append(f"🔥 **{pair}** llegó a **{threshold}** tarjetas en Hecho")
+                names = pair_names(pair) or pair
+                ids = pair_mentions(pair, team_ids)
+                content = f"🔥 **{pair_label(pair)}** llegó a **{threshold}** tarjetas en Hecho"
+                if ids:
+                    content += "\n" + " ".join(f"<@{uid}>" for uid in ids)
+                embed = _celebration_embed(
+                    f"🔥 ¡Racha de {pair}!",
+                    f"**{names}** ya tiene **{threshold}** tarjetas en Hecho. ¡Sigan así! 🔥",
+                )
+                msgs.append(_celebration(content, ids, embed))
+
     for threshold in RF_THRESHOLDS:
         if len(old_rf) < threshold <= len(new_rf):
-            msgs.append(f"📚 **RF completados:** {threshold}/14 · ¡pedazo de avance del equipo!")
+            content = f"📚 **RF completados:** {threshold}/14 · ¡pedazo de avance del equipo!"
+            embed = _celebration_embed(
+                "📚 ¡RF completados!",
+                f"El equipo ya completó **{threshold}/14** requisitos funcionales. ¡A por más! 🚀",
+            )
+            msgs.append(_celebration(content, [], embed))
 
     # Evitar mensajes duplicados exactos si hay varias tarjetas del mismo hito.
     out, seen = [], set()
     for msg in msgs:
-        if msg not in seen:
-            seen.add(msg)
+        key = (msg["content"], tuple(msg["mentions"]),
+               (msg.get("embed") or {}).get("title"), (msg.get("embed") or {}).get("description"))
+        if key not in seen:
+            seen.add(key)
             out.append(msg)
     return out
 
@@ -303,6 +425,7 @@ def main(argv=None):
             return 2
 
         now = _parse_now(args.now)
+        team_ids = _team_ids()
         meta, items = fp.fetch_project(owner, number, token, gql_url, args.status_field)
         log(f"Proyecto: «{meta.get('title')}» (#{meta.get('number')}) · {len(items)} tarjeta(s)")
 
@@ -327,7 +450,7 @@ def main(argv=None):
             log(f"Línea base guardada ({reason}); no se publica nada.")
             return 0
 
-        msgs = milestone_messages(raw["items"], items)
+        msgs = milestone_messages(raw["items"], items, team_ids=team_ids)
         if args.dry_run:
             log("== Simulación (sin publicar en Discord ni guardar estado) ==")
             if not msgs:
@@ -336,7 +459,11 @@ def main(argv=None):
                 log(f"Se publicaría{'n' if len(msgs) > 1 else ''} {len(msgs)} mensaje(s):")
                 for i, m in enumerate(msgs, 1):
                     log(f"--- Mensaje {i}/{len(msgs)} ---")
-                    log(m)
+                    log(m["content"])
+                    if m.get("mentions"):
+                        log(f"menciones: {', '.join(m['mentions'])}")
+                    if m.get("embed"):
+                        log(f"embed: {m['embed'].get('title')} | imagen: {m['embed'].get('image', {}).get('url')}")
             return 0
 
         if not msgs:
@@ -348,9 +475,12 @@ def main(argv=None):
             return 0
 
         for i, msg in enumerate(msgs, 1):
-            if len(msg) > fp.DISCORD_LIMIT:
-                raise fp.FeedError(f"mensaje de celebración demasiado largo ({len(msg)} caracteres)")
-            fp.post_discord(webhook, msg)
+            content = msg.get("content") or ""
+            if len(content) > fp.DISCORD_LIMIT:
+                raise fp.FeedError(f"mensaje de celebración demasiado largo ({len(content)} caracteres)")
+            allowed = {"parse": [], "users": msg.get("mentions") or []} if msg.get("mentions") else {"parse": []}
+            embeds = [msg["embed"]] if msg.get("embed") else None
+            fp.post_discord(webhook, content, embeds=embeds, allowed_mentions=allowed)
             if i < len(msgs):
                 fp.time.sleep(0.3)
         _save_state(args.state, state)

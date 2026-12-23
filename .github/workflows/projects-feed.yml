@@ -1,16 +1,14 @@
 name: Feed del tablero → Discord
 
-# Publica en #github-projects los cambios de estado del tablero dos veces al día:
-#   10:00 y 20:00 hora de Venezuela (VET = UTC-4)
-#   → 14:00 UTC y 00:00 UTC
+# Publica en #github-projects los cambios de estado del tablero cada 2 horas.
+# Horas pares de Venezuela (VET = UTC-4): 00:00, 02:00, …, 22:00 VET.
 # GitHub puede retrasar unos minutos las ejecuciones programadas.
 # En repos públicos los minutos son gratis; si el repo pasa 60 días sin
 # actividad, GitHub desactiva los workflows programados (se reactivan a mano).
 
 on:
   schedule:
-    - cron: "0 14 * * *"   # 10:00 VET
-    - cron: "0 0 * * *"    # 20:00 VET
+    - cron: "0 */2 * * *"   # cada 2 horas (incluye 10:00 y 20:00 VET)
   workflow_dispatch:
 
 permissions:

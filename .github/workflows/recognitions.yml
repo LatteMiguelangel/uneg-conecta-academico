@@ -43,6 +43,7 @@ jobs:
           PROJECT_OWNER: ${{ vars.PROJECT_OWNER || github.repository_owner }}
           PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
           DISCORD_RECONOCIMIENTOS_WEBHOOK_URL: ${{ secrets.DISCORD_RECONOCIMIENTOS_WEBHOOK_URL }}
+          DISCORD_TEAM_IDS: ${{ secrets.DISCORD_TEAM_IDS }}
         run: python3 scripts/recognitions.py --mode milestones --state recognition-state.json
       - name: Guardar la foto de reconocimientos
         if: success()

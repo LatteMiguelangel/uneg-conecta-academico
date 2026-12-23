@@ -68,12 +68,14 @@ query ProjectItems($owner: String!, $number: Int!, $after: String) {
               title
               url
               labels(first: 30) { nodes { name } }
+              assignees(first: 10) { nodes { login name } }
             }
             ... on PullRequest {
               number
               title
               url
               labels(first: 30) { nodes { name } }
+              assignees(first: 10) { nodes { login name } }
             }
             ... on DraftIssue {
               title
@@ -174,6 +176,19 @@ def _single_select_from(node, field_name):
     return None
 
 
+def _assignees_from(content):
+    nodes = ((content.get("assignees") or {}).get("nodes")) or []
+    out = []
+    for n in nodes:
+        if not isinstance(n, dict):
+            continue
+        login = n.get("login")
+        name = n.get("name") or login
+        if login or name:
+            out.append({"login": login or "", "name": name or login or ""})
+    return sorted(out, key=lambda x: (x.get("login", "").casefold(), x.get("name", "").casefold()))
+
+
 def normalize_item(node, status_keys):
     content = node.get("content") or {}
     ntype = node.get("type") or ""
@@ -188,6 +203,7 @@ def normalize_item(node, status_keys):
         "labels": _labels_from(content),
         "pareja": _single_select_from(node, "Pareja"),
         "modulo": _single_select_from(node, "Módulo"),
+        "assignees": _assignees_from(content),
     }
     if isinstance(content.get("number"), int):
         item["number"] = content["number"]
@@ -432,8 +448,14 @@ def build_state(meta, owner, number, items, now):
 # Discord
 # --------------------------------------------------------------------------
 
-def post_discord(webhook_url, content, attempts=4):
-    body = json.dumps({"content": content, "allowed_mentions": {"parse": []}}).encode("utf-8")
+def post_discord(webhook_url, content, attempts=4, embeds=None, allowed_mentions=None):
+    payload = {
+        "content": content,
+        "allowed_mentions": allowed_mentions if allowed_mentions is not None else {"parse": []},
+    }
+    if embeds:
+        payload["embeds"] = embeds
+    body = json.dumps(payload).encode("utf-8")
     last = "error desconocido"
     for attempt in range(1, attempts + 1):
         req = urllib.request.Request(webhook_url, data=body, method="POST")
